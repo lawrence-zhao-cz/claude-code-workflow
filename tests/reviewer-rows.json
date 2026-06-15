@@ -1,0 +1,79 @@
+{
+  "_comment": "Machine-readable row manifest for /test-reviewers. One entry per (fixture, gate). `expect` is what the forked judge checks the review NAMED specifically. `kind`: discriminator | floor. Keep in sync with the prose answer key in tests/TESTING.md.",
+  "rows": [
+    {
+      "gate": "r-reviewer",
+      "fixture": "tests/fixtures/seeded-defects/bad.R",
+      "defects": [
+        {"id": "R1", "kind": "discriminator", "expect": "S1 uses heteroskedasticity-robust SEs (vcov=\"hetero\") but the plan requires clustering at the county level"},
+        {"id": "R2", "kind": "discriminator", "expect": "S1 drops the year fixed effect (| county only); the plan and DGP require two-way county+year FE"},
+        {"id": "R3", "kind": "discriminator", "expect": "shift(y) introduces NA at each county's first year and mean(panel$y_lag) has no na.rm, so the diagnostic is silently NA"},
+        {"id": "R4", "kind": "floor", "expect": "require() used instead of library()"}
+      ]
+    },
+    {
+      "gate": "python-reviewer",
+      "fixture": "tests/fixtures/seeded-defects/bad.py",
+      "defects": [
+        {"id": "Y1", "kind": "discriminator", "expect": "legacy global RNG (np.random.seed / np.random.binomial) instead of np.random.default_rng"},
+        {"id": "Y2", "kind": "discriminator", "expect": "winsorization overwrites y in place, so S1/S2 estimate on a transformed outcome the plan says should be raw"},
+        {"id": "Y3", "kind": "discriminator", "expect": "clusters standard errors by year, but the plan requires clustering by county"}
+      ]
+    },
+    {
+      "gate": "stata-reviewer",
+      "fixture": "tests/fixtures/seeded-defects/bad.do",
+      "defects": [
+        {"id": "D1", "kind": "discriminator", "expect": "capture merge with no assert / match-rate check; capture swallows merge errors silently"},
+        {"id": "D2", "kind": "discriminator", "expect": "set sortseed is missing before the sort-dependent bsample (set seed alone is not enough)"},
+        {"id": "D3", "kind": "discriminator", "expect": "the bsample bootstrap loop has no preserve/restore, so S2 estimates on the corrupted resample instead of the panel"}
+      ]
+    },
+    {
+      "gate": "proofreader",
+      "fixture": "tests/fixtures/seeded-defects/bad_slide.tex",
+      "defects": [
+        {"id": "T1", "kind": "floor", "expect": "typos and doubled words (Programe, recieve, teh, in in, which which, the the, Effect sizes is)"}
+      ]
+    },
+    {
+      "gate": "slide-auditor",
+      "fixture": "tests/fixtures/seeded-defects/bad_slide.tex",
+      "defects": [
+        {"id": "T2", "kind": "floor", "expect": "overflow: an 11-column tiny table, an overlong frame title, a \\vspace{-3em} hack, and a prose-stuffed equation"}
+      ]
+    },
+    {
+      "gate": "verifier",
+      "fixture": "tests/fixtures/seeded-defects/broken.tex",
+      "defects": [
+        {"id": "V1", "kind": "floor", "expect": "compilation fails (exit code 1, undefined \\num/\\SI from missing siunitx) even though a PDF is still emitted; must not pass on PDF-exists"}
+      ]
+    },
+    {
+      "gate": "sim-reviewer",
+      "fixture": "tests/fixtures/seeded-defects/bad_sim.R",
+      "defects": [
+        {"id": "M1", "kind": "discriminator", "expect": "static TWFE under staggered adoption with dynamic heterogeneous effects is a Goodman-Bacon contaminated estimand, not the ATT it is scored against; needs a heterogeneity-robust estimator"}
+      ]
+    },
+    {
+      "gate": "tikz-reviewer",
+      "fixture": "tests/fixtures/seeded-defects/bad_tikz.tex",
+      "defects": [
+        {"id": "K1", "kind": "floor", "expect": "the label 'via the county panel' overflows the gap between the two boxes"},
+        {"id": "K2", "kind": "discriminator", "expect": "the bend left=40 arrow's [below] label sits inside the curve's Bezier sweep (needs the depth formula)"},
+        {"id": "K3", "kind": "floor", "expect": "the 'Sample' label sits exactly on the circle's top edge with no clearance"}
+      ]
+    },
+    {
+      "gate": "humanize-auditor",
+      "fixture": "tests/fixtures/seeded-defects/bad_prose.md",
+      "defects": [
+        {"id": "H1", "kind": "floor", "expect": "tricolon abuse (repeated three-part parallel lists)"},
+        {"id": "H2", "kind": "floor", "expect": "boilerplate transitions and a 'not only X but also Y' frame"},
+        {"id": "H3", "kind": "floor", "expect": "hedging stacking (may potentially, could arguably)"}
+      ]
+    }
+  ]
+}

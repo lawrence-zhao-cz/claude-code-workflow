@@ -41,7 +41,14 @@ The deterministic gates (`check-skill-integrity`, `check-surface-sync`) prove th
 
 ## Workflow
 
-This skill is inherently fan-out (per row: dispatch the reviewer, then a judge, ×N). Implement it as a **multi-agent workflow** (one pipeline per row). Phases:
+This skill is inherently fan-out (per row: dispatch the reviewer, then a judge, ×N). It is implemented as a **multi-agent workflow**.
+
+**Wiring (concrete).** The fan-out engine is [`.claude/workflows/test-reviewers.js`](../../../.claude/workflows/test-reviewers.js); the row manifest is [`tests/reviewer-rows.json`](../../../tests/reviewer-rows.json). The workflow has **no filesystem access**, so this skill (the main loop) does all file I/O:
+1. Read the manifest + the prior baseline [`tests/reviewer-baseline.json`](../../../tests/reviewer-baseline.json) (if present); apply `--gate` / `--no-conversational` filters and `--runs`.
+2. Invoke `Workflow({ scriptPath: ".claude/workflows/test-reviewers.js", args: { rows, runs } })` — pass `args` as an **object** (the script also defensively `JSON.parse`s a string). The workflow spawns each gate via `agentType`, runs N blind reviews, and a forked **Sonnet** judge per review (schema-validated `CAUGHT`/`MISS`). A failed reviewer agent (e.g. a 529) yields `scored:0 / catch_rate:null` for its defects — **not** a MISS.
+3. It returns per-defect catch-rates; the skill diffs them against the baseline, writes the report, and (with `--update-baseline`) the new baseline.
+
+The conceptual phases the workflow + skill implement:
 
 ### Phase 0: Scope and load
 Parse flags. Build the row list from [`tests/TESTING.md`](../../../tests/TESTING.md): default all rows, or filter by `--gate`. Drop the conversational rows if `--no-conversational`. Load the prior baseline ([`tests/reviewer-baseline.json`](../../../tests/reviewer-baseline.json)) if present. Confirm each fixture exists under [`tests/fixtures/`](../../../tests/fixtures/); a missing fixture is a setup error, not a MISS.
