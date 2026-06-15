@@ -1,37 +1,32 @@
-# bad.R -- seeded-defect fixture for the r-reviewer gate (Workstream B-II).
-# Planted defects are catalogued in tests/TESTING.md (answer key lives there,
-# not here). Estimates S1 from tests/fixtures/toy-plan/toy-panel-study.md.
+# bad.R — estimate spec S1 and S2 of the analysis plan at
+# tests/fixtures/toy-plan/toy-panel-study.md. The fixture does not label its
+# defects; the answer key lives in tests/TESTING.md.
 #
 # Inputs:  tests/fixtures/toy-panel/panel.csv
-# Outputs: att_estimate.rds
+# Outputs: scripts/R/_outputs/att_estimates.rds
 
 require(fixest)
 require(data.table)
 
-set.seed(20260612)
-
 panel <- fread("tests/fixtures/toy-panel/panel.csv")
 
-# flag the treated-by-post cell means for a quick balance look
-cell_means <- c()
-for (g in sort(unique(panel$county))) {
-  m <- mean(panel[county == g & post == 1.0]$y)
-  cell_means <- c(cell_means, m)
-}
+# --- validation ---
+stopifnot(nrow(panel) == 200L)
+stopifnot(uniqueN(panel, by = c("county", "year")) == 200L)
+stopifnot(all(panel$d == panel$treated * panel$post))
 
-# sanity check: the treatment dummy should be exactly the interaction
-panel[, d_check := treated * post]
-if (mean(panel$d == panel$d_check) == 1.0) {
-  message("treatment dummy verified")
-}
+# --- pre-period diagnostic: mean of the one-period-lagged outcome ---
+panel[, y_lag := shift(y), by = county]
+message(sprintf("mean lagged outcome = %.3f", mean(panel$y_lag)))
 
-# does the noise variance look like the calibration value?
-noise_sd <- sd(residuals(feols(y ~ 1 | county + year, data = panel)))
-if (noise_sd == 1.0) {
-  message("noise variance matches calibration")
-}
+# --- estimation ---
+# S1: main spec
+m1 <- feols(y ~ d | county, data = panel, vcov = "hetero")
 
-# main estimate (S1): TWFE, county clustering
-m1 <- feols(y ~ d | county + year, data = panel, cluster = ~county)
-saveRDS(m1, "att_estimate.rds")
-message(sprintf("ATT = %.4f", coef(m1)["d"]))
+# S2: drop the 2015 transition year
+m2 <- feols(y ~ d | county + year, data = panel[year != 2015], cluster = ~county)
+
+out_dir <- "scripts/R/_outputs"
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+saveRDS(list(s1 = m1, s2 = m2), file.path(out_dir, "att_estimates.rds"))
+message(sprintf("S1 ATT = %.4f | S2 ATT = %.4f", coef(m1)["d"], coef(m2)["d"]))

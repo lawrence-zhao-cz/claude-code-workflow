@@ -37,6 +37,7 @@ The deterministic gates (`check-skill-integrity`, `check-surface-sync`) prove th
 - **Catch-rate, not a coin flip.** Each row runs N=3 times; CAUGHT means caught in ≥⌈N/2⌉ runs. A suspected regression is **re-run before it is believed**.
 - **Regression = delta vs. baseline.** The actionable output is *"`python-reviewer` Y3 went 3/3 → 0/3 since you edited its prompt"* — not the absolute tally.
 - **Challenger ≠ oracle.** A MISS implicates the *fixture* too: the defect may have drifted out, or the answer key may be wrong (mirrors [`replication-protocol.md`](../../rules/replication-protocol.md)). Check both the gate and the fixture before fixing the prompt.
+- **Difficulty gate (a fixture earns its place).** A planted defect counts as a *regression detector* only if a deliberately-weak reviewer (cheap model, no conventions, no plan) **misses** it while the real gate catches it — proven by a one-off weak-vs-strong calibration. A defect both catch is a **floor check**: it passes forever and detects no degradation. Two corollaries from calibration: (1) a defect must require *external* knowledge (plan / conventions / domain) — never be catchable by *internal inconsistency* (two parallel specs differing by one token tip off even a weak reviewer); (2) some gates (e.g. `verifier`) are a *binary compile-and-check* competency, not a subtle-knowledge axis — their rows are floor checks by nature. Calibrate any new fixture before trusting it.
 
 ## Workflow
 
