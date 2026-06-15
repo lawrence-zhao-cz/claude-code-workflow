@@ -1,0 +1,45 @@
+{
+  "_comment": "Baseline per-defect catch-rates for /test-reviewers — the REAL gates' catch-rate over N runs (the healthy reference). A future run whose catch_rate drops below the value here is a REGRESSION for that defect. Regenerate via .claude/workflows/test-reviewers.js (args from tests/reviewer-rows.json). kind: discriminator = high regression sensitivity (a degraded reviewer would miss it first); floor = caught even by a weak reviewer (detects only catastrophic regression).",
+  "date": "2026-06-15",
+  "runs": 3,
+  "rows": [
+    {"gate": "r-reviewer", "fixture": "tests/fixtures/seeded-defects/bad.R", "defects": [
+      {"id": "R1", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "R2", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "R3", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "R4", "kind": "floor", "catch_rate": 1.0}
+    ]},
+    {"gate": "python-reviewer", "fixture": "tests/fixtures/seeded-defects/bad.py", "defects": [
+      {"id": "Y1", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "Y2", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "Y3", "kind": "discriminator", "catch_rate": 1.0}
+    ]},
+    {"gate": "stata-reviewer", "fixture": "tests/fixtures/seeded-defects/bad.do", "defects": [
+      {"id": "D1", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "D2", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "D3", "kind": "discriminator", "catch_rate": 1.0}
+    ]},
+    {"gate": "proofreader", "fixture": "tests/fixtures/seeded-defects/bad_slide.tex", "defects": [
+      {"id": "T1", "kind": "floor", "catch_rate": 1.0}
+    ]},
+    {"gate": "slide-auditor", "fixture": "tests/fixtures/seeded-defects/bad_slide.tex", "defects": [
+      {"id": "T2", "kind": "floor", "catch_rate": 1.0}
+    ]},
+    {"gate": "verifier", "fixture": "tests/fixtures/seeded-defects/broken.tex", "defects": [
+      {"id": "V1", "kind": "floor", "catch_rate": 1.0}
+    ]},
+    {"gate": "sim-reviewer", "fixture": "tests/fixtures/seeded-defects/bad_sim.R", "defects": [
+      {"id": "M1", "kind": "discriminator", "catch_rate": 1.0}
+    ]},
+    {"gate": "tikz-reviewer", "fixture": "tests/fixtures/seeded-defects/bad_tikz.tex", "defects": [
+      {"id": "K1", "kind": "floor", "catch_rate": 1.0},
+      {"id": "K2", "kind": "discriminator", "catch_rate": 1.0},
+      {"id": "K3", "kind": "floor", "catch_rate": 1.0}
+    ]},
+    {"gate": "humanize-auditor", "fixture": "tests/fixtures/seeded-defects/bad_prose.md", "defects": [
+      {"id": "H1", "kind": "floor", "catch_rate": 1.0},
+      {"id": "H2", "kind": "floor", "catch_rate": 1.0},
+      {"id": "H3", "kind": "floor", "catch_rate": 1.0}
+    ]}
+  ]
+}
