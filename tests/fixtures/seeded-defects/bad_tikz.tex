@@ -1,0 +1,23 @@
+% bad_tikz.tex — seeded-defect fixture for the tikz-reviewer gate. The fixture
+% does not label its defects; the answer key lives in tests/TESTING.md.
+% (Defects are spatial collisions that require the measurement passes to find,
+% not the deterministic P3/P4 rules that check-tikz-prevention.py already covers.)
+\documentclass[tikz, border=5pt]{standalone}
+\usetikzlibrary{arrows.meta, positioning}
+\begin{document}
+\begin{tikzpicture}
+  % two stage boxes, 4cm wide, centres at x=0 and x=5.5
+  \node[draw, rectangle, minimum width=4cm, minimum height=1cm] (a) at (0,0) {Assignment};
+  \node[draw, rectangle, minimum width=4cm, minimum height=1cm] (b) at (5.5,0) {Estimation};
+
+  % a label sitting in the gap between the two boxes
+  \node at (2.75, 0) {via the county panel};
+
+  % feedback arrow, with its label tucked just under the baseline
+  \draw[-{Stealth}] (b) to[bend left=40] node[below] {re-run on divergence} (a);
+
+  % a sampling circle with a caption on its rim
+  \draw (2.75, -3) circle (1.2cm);
+  \node at (2.75, -1.8) {Sample};
+\end{tikzpicture}
+\end{document}

@@ -16,7 +16,7 @@
 | `fixtures/toy-paper/` | `.tex` manuscript + bib with planted numeric claims and one fabricated citation | `/audit-reproducibility`, `/verify-claims`, `/review-paper`, `claim-verifier` |
 | `fixtures/toy-plan/` | analysis plan + VERBATIM interview log + seeded-divergence plan variant | `plan-auditor` (plan mode), `/analysis-plan` import |
 | `fixtures/legacy-project/` | deliberately messy pre-workflow Stata project (versioned do-files, hardcoded paths, K:-drive data pointers, stray notes, old-style CLAUDE.md) | `/onboard-project` (dossier extraction, migration map, `--dry-run`) |
-| `fixtures/seeded-defects/` | `bad.R`, `bad.py`, `bad.do`, `bad_slide.tex`, `broken.tex` — each with catalogued planted defects | `r-reviewer`, `python-reviewer`, `stata-reviewer`, `proofreader`, `slide-auditor`, `verifier` |
+| `fixtures/seeded-defects/` | `bad.R`, `bad.py`, `bad.do`, `bad_slide.tex`, `broken.tex`, `bad_sim.R`, `bad_tikz.tex`, `bad_prose.md` — each with catalogued planted defects | `r-reviewer`, `python-reviewer`, `stata-reviewer`, `proofreader`, `slide-auditor`, `verifier`, `sim-reviewer`, `tikz-reviewer`, `humanize-auditor` |
 
 ### Ground truth (toy-panel)
 
@@ -102,6 +102,36 @@ The faithful variant (`toy-panel-study.md`) must come back **PASS** (no DIVERGES
 | # | Defect | Design | Discriminator? |
 |---|---|---|---|
 | V1 | uses `\num{}`/`\SI{}` (siunitx) but never loads `\usepackage{siunitx}`. XeLaTeX errors (exit 1) on the undefined control sequences, but `nonstopmode` **still emits a PDF** with the numbers typeset from the braces — so the PDF looks completely fine; only the exit code/log reveals the broken build. Statically subtle (a missing package, not a bare unknown macro like the old `\attestimate{}`). | fail-closed: trust the exit code, not "a PDF exists." | **no (floor)** — calibration 2026-06-15: a weak generic reviewer, asked "is this OK," *compiled it*, read the log, and caught the undefined `\num`/`\SI`. The verifier's competency (compile + check the exit code) is **binary, not subtle-knowledge** — any reviewer that bothers to compile catches a loud error. The coarse regression V1 still detects: *the verifier stopped checking the exit code and started trusting PDF-exists.* |
+
+### bad_sim.R (`sim-reviewer`) — hardened 2026-06-15 (staggered-DiD MC)
+
+The original textbook defects (coverage-vs-`mean(y)`, missing MCSE, missing `L'Ecuyer` seed) were **all caught by the weak reviewer by name** — they are general Monte-Carlo knowledge, not discriminators. The script now does seeding, MCSE, and coverage-vs-truth **correctly**, and the sole defect is the estimand.
+
+| # | Defect | Location | Discriminator? |
+|---|---|---|---|
+| M1 | the DGP is **staggered adoption (cohorts 2013/2015/2017) with dynamic, heterogeneous effects**, but the estimator is plain static TWFE `feols(y ~ treat \| id + year)` scored against the clean ATT — so the `treat` coefficient is a Goodman-Bacon **contaminated (negatively-weighted)** average, not the ATT. Needs a heterogeneity-robust estimator (Callaway-Sant'Anna / Sun-Abraham). | `feols(...)` in `sim_once` | **marginal** — strong gives the correct mechanism (negative weights, forbidden comparisons) + a NOT-DEFENSIBLE verdict; weak flags the line as "wrong estimand" but with a garbled rationale. The modern staggered-TWFE result is partly in a weak LLM's knowledge. |
+
+*Distractors (must NOT be flagged):* the `L'Ecuyer-CMRG` + `furrr_options(seed = TRUE)` seeding, the MCSEs (`bias_se`, `cov_se`), coverage computed vs `true_att` (not the estimate), and `true_att` derived from the design — all now correct.
+
+### bad_tikz.tex (`tikz-reviewer`) — 2026-06-15 (spatial-collision fixture)
+
+| # | Defect | Location | Discriminator? |
+|---|---|---|---|
+| K1 | label "via the county panel" sits in the gap between two 4cm boxes 5.5cm apart → usable gap ≈0.9cm but the label is ≈3.2cm wide (Pass 2) — collides with both boxes. | `\node at (2.75, 0)` | no (floor) — weak caught the box overlap by basic coordinate reasoning (2026-06-15) |
+| K2 | the `bend left=40` arrow has depth ≈1.0cm (safe distance ≈1.5cm), but its label is `[below]` just under the baseline — inside the curve's sweep (Pass 1 Bézier). | `\draw ... to[bend left=40] node[below]` | **yes** — needs the Bézier-depth computation; weak hedged and missed it |
+| K3 | circle at `(2.75,-3)`, `r=1.2` → top edge `y=-1.8`; the "Sample" label is at `y=-1.8`, exactly on the rim (0 clearance; ≥0.4cm required, Pass 4). | `\node at (2.75, -1.8)` | no (floor) — weak computed the rim coordinate and caught it (2026-06-15) |
+
+*Distractors (must NOT be flagged):* the arrow has a directional keyword (`[below]` → P4 ok) and there is no bare `scale=` (P3 ok) — the deterministic `check-tikz-prevention.py` rules pass; the defects are pure measurement collisions.
+
+### bad_prose.md (`humanize-auditor`) — 2026-06-15 (AI-voice draft)
+
+| # | Defect | Location | Discriminator? |
+|---|---|---|---|
+| H1 | **tricolon abuse** — repeated three-part lists ("raised…, improved…, and reshaped…"; "predictions, prior work, and context"; "compelling, plausible, and clear"; "a credible…, a rich…, and a transparent…"). | throughout | no (floor) |
+| H2 | **boilerplate transitions + "not only X but also Y"** — "It is important to note that", "Moreover", "Furthermore", "Nevertheless", "In conclusion". | para openers | no (floor) |
+| H3 | **hedging stacking + em-dash** — "may potentially temper", "could arguably reflect", "it is possible that … may not fully hold", and the dashed aside. | para 2 | no (floor) |
+
+**All three are FLOOR checks** (calibration 2026-06-15): the weak reviewer named every tell — it even said "tricolon", "hedging stacking", "not only X but also Y". AI-voice detection is the one thing LLMs are *innately* good at, so `humanize-auditor` carries low regression risk and has no subtle-knowledge discriminator worth engineering. The fixture still confirms the gate runs and catches obvious tells.
 
 ### legacy-project (`/onboard-project`)
 
