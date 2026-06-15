@@ -99,7 +99,7 @@ Once you have enough information (typically 5-8 exchanges), produce a **Research
 [Issues raised during the interview that need further thought]
 ```
 
-**Save to:** `quality_reports/research_spec_[sanitized_topic].md`
+**Save to:** `quality_reports/specs/research_spec_[sanitized_topic].md` (the `specs/` subdirectory — never the `quality_reports/` root, which is not gitignored and would leak real research content into a forked public repo).
 
 ---
 
