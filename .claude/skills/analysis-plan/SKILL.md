@@ -1,7 +1,7 @@
 ---
 name: analysis-plan
 description: Create and maintain the living analysis plan — the single source of truth for what gets cleaned, estimated, and tabulated in a project. Turns a research idea (or an /interview-me spec) plus REAL data into a structured document of cleaning filters, a specification table (R1, R2, …), and an output registry that the pipeline skills execute by ID; a forked plan-auditor verifies the draft against your verbatim words. Use when user says "make an analysis plan", "plan the regressions", "turn this idea into a game plan", "log this ad-hoc regression", "amend the plan", or before any multi-spec analysis. The intent-fidelity (error-1) gate of the replication layer.
-argument-hint: "[project-slug or idea/spec pointer] [--amend] [--log-adhoc] [--no-verify]"
+argument-hint: "[project-slug or idea/spec pointer] [--delegate '<one-line>'] [--amend] [--log-adhoc] [--no-verify]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash", "Task"]
 ---
 
@@ -62,6 +62,18 @@ This is the memory of everything attempted — nothing runs outside the plan.
 5. Draft the plan document.
 6. **Fidelity audit** (unless `--no-verify`): spawn `plan-auditor` via `Task` with `context: fork` — hand it the plan path + the interview-log path, **never this conversation's drafting context**. Reconcile per `post-flight-verification.md` semantics: fix `DIVERGES`/`OMISSION` findings; present `UNSUPPORTED-ADDITION`s to the user for explicit keep/drop sign-off (they may be good suggestions — never silently delete or silently keep).
 7. Present for the user's edit/approval. **The user's approval of this document is the intent gate** — status moves DRAFT → ACTIVE.
+
+### `--delegate "<one-line delegation>"` (delegation mode)
+
+When the user would rather delegate the spec *details* than sit through the full interview, they give **one verbatim line** — e.g. `--delegate "standard TWFE event study on this panel, you pick the details"`. Same as Create, with step 3 (the interview) replaced:
+
+1. **Pre-Flight data inventory still runs** — a delegated plan is still an *actionable* plan; you must read the real data first.
+2. Record the delegation line **verbatim** as the *sole* user-words in `<slug>_interview_log.md` (dated, marked `[delegated]`). It is the auditor's only source material — never embellish it.
+3. Draft the spec table, choosing the details yourself; tag every field you chose that the line did not state with `[chosen-under-delegation]`, so the delegation boundary is legible.
+4. The fidelity audit shifts to a **scope-of-delegation** check: the forked `plan-auditor` confirms each `[chosen-under-delegation]` choice is *within* what the line delegated ("you pick the details" of the named spec), and flags as `UNSUPPORTED-ADDITION` anything **beyond** the delegated scope (an extra outcome, a second sample, a spec the line never authorized). With no detailed answers to match against, it audits the *boundary*, not the values.
+5. Present for approval — the user's sign-off is still the intent gate (DRAFT → ACTIVE).
+
+The discipline is unchanged: the user's one line is still the contract. `--delegate` widens what counts as "within scope"; it does not remove the audit. If the user starts naming specifics ("cluster at the county level"), capture those verbatim too — they narrow the delegated scope.
 
 ### `--amend` (the living-document cycle)
 
