@@ -1,18 +1,18 @@
 ---
 name: onboard-project
-description: Intake an EXISTING research project folder (any structure, any life stage, with or without prior Claude use) into this workflow — deep-scan the folder, extract what is known and what was already attempted into a provenance-cited Project Dossier, then migrate non-destructively into a standalone repo cloned from this template. Pre-seeds /interview-me and /analysis-plan so they confirm extracted answers and ask only the gaps; already-run regressions import as plan rows. Use when user says "onboard this project", "convert my old project", "bring this folder into the workflow", "migrate my existing analysis", "I already ran some regressions on this — set it up properly". Never deletes; data never enters git; nothing moves before the migration proposal is approved.
+description: Intake an EXISTING research project folder (any structure, any life stage, with or without prior Claude use) into this workflow — deep-scan the folder, extract what is known and what was already attempted into a provenance-cited Project Dossier, then migrate non-destructively into the two-folder layout (private engine + Dropbox-shared `shared/`, built by `scripts/scaffold-project.sh`) — the same layout `/new-project` produces. Pre-seeds /interview-me and /analysis-plan so they confirm extracted answers and ask only the gaps; already-run regressions import as plan rows. Use when user says "onboard this project", "convert my old project", "bring this folder into the workflow", "migrate my existing analysis", "I already ran some regressions on this — set it up properly". Never deletes; data never enters git; nothing moves before the migration proposal is approved.
 argument-hint: "[path-to-existing-project] [--dry-run] [--no-verify]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash", "Task"]
 ---
 
 # `/onboard-project` — existing-project intake & migration
 
-Turn a messy existing project folder into a standalone, workflow-compatible repo **without losing anything** — files, git history, or the knowledge embedded in old code, notes, and drafts. The output is two artifacts plus a migration: the **Project Dossier** (what is known + what was attempted, every claim with `file:line` provenance) and a clean template-shaped repo whose downstream skills start pre-seeded instead of from zero.
+Turn a messy existing project folder into a standalone, workflow-compatible repo **without losing anything** — files, git history, or the knowledge embedded in old code, notes, and drafts. The output is two artifacts plus a migration: the **Project Dossier** (what is known + what was attempted, every claim with `file:line` provenance) and a clean **two-folder repo** (private engine + Dropbox-shared `shared/`, identical to what `/new-project` produces) whose downstream skills start pre-seeded instead of from zero.
 
 ## Hard rules (non-negotiable)
 
 - **Never delete.** Anything not cleanly mappable goes to `_legacy/` (moved, listed in the manifest), not to the void.
-- **Data never enters git.** Data files stay on disk, get `.gitignore`d, and are recorded as manifest pointers (source, path, size, vintage) — DCAS practice and the [`confidential-data.md`](../../rules/confidential-data.md) policy.
+- **Data never enters git.** Data files stay on disk, get `.gitignore`d (in `shared/data/` for coauthor-shareable data, or an external `$DATA_HOME` outside Dropbox for restricted data), and are recorded as manifest pointers (source, path, size, vintage) — DCAS practice and the [`confidential-data.md`](../../rules/confidential-data.md) policy.
 - **Nothing moves before approval.** Phases 0–3 are read-only on the project; migration executes only after the user approves the proposal. `--dry-run` stops at the proposal permanently.
 - **Never auto-run legacy code.** Old scripts run in stale environments and can clobber outputs; first execution happens through the pipeline skills *after* onboarding. If lockfiles exist (renv.lock, requirements.txt, ado lists), record them in the dossier for [`/capture-environment`](../capture-environment/SKILL.md).
 
@@ -59,15 +59,21 @@ A migration map the user approves line-by-line:
 |---|---|---|  (move / copy / gitignore-pointer / archive→_legacy/)
 ```
 
-Covering: the template layout (`scripts/{python,stata,R}/_outputs/`, `scripts/analysis_plans/`, `paper/`, `Slides/`, `quality_reports/`); `data/` (gitignored, pointers); `_legacy/` for everything unmappable; `.claude/` copied from the hub **recording the hub commit hash in the new CLAUDE.md** (future hub improvements diff in via the CHANGELOG Upgrading flow); CLAUDE.md filled in — project name, **language roles inferred from the observed code**, project-state row.
+Covering the **two-folder layout** (`scaffold-project.sh` builds the skeleton; `/new-project` produces the identical shape):
+
+- **`shared/`** (Dropbox-shared with coauthors): `code/{python,stata,R}`, `results/{tables,figures}`, `paper/`, `slides/`, and `data/` — data **gitignored** (coauthor-shareable) or relocated to an external `$DATA_HOME` (restricted), never git, recorded as manifest pointers.
+- **Engine (private, never shared)**: `scripts/analysis_plans/` (the dossier + plan), `quality_reports/` (manifest + internal reports), and **`_legacy/`** for everything unmappable — archived, never deleted.
+- **Machinery** arrives via the template clone with the `upstream` remote wired (future hub improvements pull in with [`update-workflow.sh`](../../../scripts/update-workflow.sh)); CLAUDE.md generated from the stub — project name, **language roles inferred from the observed code**, data-mode, project-state row.
 
 **`--dry-run` ends here** — inventory + dossier + proposal, zero writes to the project.
 
 ### Phase 4: Execute migration (only after explicit approval)
 
-1. Create the standalone repo from the template (at the recorded hub version); fresh clone if the source was a git repo.
-2. Apply the approved map; write `quality_reports/onboarding_manifest.md` in the new repo — every old→new mapping, every archive, the data pointers. This manifest is the resume/idempotence anchor.
-3. Initial commit (template + migrated files + dossier + manifest; data excluded by `.gitignore`).
+1. **Build the two-folder skeleton** with `./scripts/new-project.sh <slug> <parent> --data-mode <mode>` — clones the template (machinery + `upstream`), prunes template-development content, creates the engine + `shared/` tree, and makes the initial scaffold commit. `<mode>` follows the Phase-0 confidential scan: **`restricted`** if PII / DUA / proprietary data was flagged (microdata → external `$DATA_HOME`, never Dropbox or git), else **`shared`** (microdata → `shared/data/`, gitignored) — confirm with the user.
+2. **Apply the approved map** into the buckets: code → `shared/code/*`, outputs → `shared/results/*`, paper/slides → `shared/paper`/`shared/slides`, dossier + plan → engine `scripts/analysis_plans/`, unmappable → engine `_legacy/`. Data is placed per `<mode>` and **never staged**. Write `quality_reports/onboarding_manifest.md` — every old→new mapping, every archive, the data pointers (the resume/idempotence anchor).
+3. **Migration commit** (dossier + manifest + migrated non-data files) on top of the scaffold commit.
+
+**Source history:** the original project is **never deleted** (hard rule), so its git history stays intact in place and the manifest records its path; the new repo starts from the template's history with `upstream` wired for updates — old history is not grafted in.
 
 ### Phase 5: Dossier fidelity audit (unless `--no-verify`)
 
@@ -89,6 +95,7 @@ Report the recommended entry point and what's pre-seeded:
 
 ## Cross-references
 
+- [`/new-project`](../new-project/SKILL.md) — the greenfield sibling; both front doors build the same two-folder layout via `scripts/scaffold-project.sh` (and prune via `scripts/new-project.sh`).
 - [`/interview-me`](../interview-me/SKILL.md) · [`/analysis-plan`](../analysis-plan/SKILL.md) — the pre-seeded consumers.
 - [`.claude/agents/plan-auditor.md`](../../agents/plan-auditor.md) — dossier-mode fidelity audit.
 - [`.claude/rules/confidential-data.md`](../../rules/confidential-data.md) — the Phase 0 scan policy.
