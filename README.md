@@ -1,14 +1,16 @@
-# My Claude Code Setup
+# Claude Code Academic Research Workflow
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Changelog](https://img.shields.io/badge/See-CHANGELOG-blue.svg)](CHANGELOG.md)
 [![Contributing](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](.github/CONTRIBUTING.md)
 
-> **Actively maintained.** A summary of how I use Claude Code for academic work — slides, papers, data analysis, and more — packaged so you can fork it for your own research. See [CHANGELOG.md](CHANGELOG.md) for the latest changes.
+> **Actively maintained.** A verification-gated Claude Code workflow for academic research — slides, papers, data analysis, replication packages — that doubles as a working research hub and a template you can fork for your own program. See [CHANGELOG.md](CHANGELOG.md) for the latest changes.
 
-**Live site:** [psantanna.com/claude-code-my-workflow](https://psantanna.com/claude-code-my-workflow/)
+**Guide:** [guide/workflow-guide.qmd](guide/workflow-guide.qmd) (rendered copy: [docs/workflow-guide.html](docs/workflow-guide.html) — public Pages hosting is deferred while this repository is private; render locally or read the source).
 
-A ready-to-fork foundation for AI-assisted academic work. You describe what you want — lecture slides, a research paper, a data analysis, a replication package — and Claude plans the approach, runs specialized agents, fixes issues, verifies quality, and presents results. Like a contractor who handles the entire job. Extracted from a production PhD course and extended by a growing [community](#community--extensions).
+A ready-to-fork foundation for AI-assisted academic work. You describe what you want — lecture slides, a research paper, a data analysis, a replication package — and Claude plans the approach, runs specialized agents, fixes issues, verifies quality, and presents results. Like a contractor who handles the entire job.
+
+This repository extends [pedrohcgs/claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow) with a **Python/Stata-first analysis triad** (Python for data prep, Stata for estimation, R for independent cross-checks), **three-layer numeric verification** (validation battery → cross-language re-implementation → manuscript-vs-output audit), a **plan/onboarding layer** (`/analysis-plan` with fidelity auditing, `/onboard-project`, `/new-project`'s two-folder engine + shared layout), and **per-agent Opus routing** for high-judgment review lenses.
 
 ---
 
@@ -24,7 +26,7 @@ A ready-to-fork foundation for AI-assisted academic work. You describe what you 
 
 ```bash
 # Fork this repo on GitHub (click "Fork" on the repo page), then:
-git clone https://github.com/YOUR_USERNAME/claude-code-my-workflow.git my-project
+git clone https://github.com/YOUR_USERNAME/ClaudeWorkFlow.git my-project
 cd my-project
 ./scripts/validate-setup.sh        # reports missing tools with install links
 ```
@@ -37,15 +39,15 @@ Replace `YOUR_USERNAME` with your GitHub username.
 claude
 ```
 
-**Using VS Code?** Open the Claude Code panel instead. Everything works the same — see the [full guide](https://psantanna.com/claude-code-my-workflow/workflow-guide.html#sec-setup) for details.
+**Using VS Code?** Open the Claude Code panel instead. Everything works the same — see the [full guide](guide/workflow-guide.qmd) (setup section) for details.
 
-> **Avoid prompt fatigue.** Out of the box, Claude Code asks permission for every tool invocation. After the first few approvals, toggle **Auto-accept edits** mode (a keybinding; see the [permission modes section](https://psantanna.com/claude-code-my-workflow/workflow-guide.html#settings---permissions-and-hooks) of the guide) or run `claude --permission-mode acceptEdits`. For fully-autonomous runs on a trusted repo, **Bypass** mode skips prompts entirely. The template's `.claude/settings.json` pre-approves ~100 common Bash and Edit/Write patterns, so even at default permissions most work is unattended.
+> **Avoid prompt fatigue.** Out of the box, Claude Code asks permission for every tool invocation. After the first few approvals, toggle **Auto-accept edits** mode (a keybinding; see the permission-modes section of the [guide](guide/workflow-guide.qmd)) or run `claude --permission-mode acceptEdits`. For fully-autonomous runs on a trusted repo, **Bypass** mode skips prompts entirely. The template's `.claude/settings.json` pre-approves ~100 common Bash and Edit/Write patterns, so even at default permissions most work is unattended.
 
-Then paste the [starter prompt](https://psantanna.com/claude-code-my-workflow/workflow-guide.html#sec-first-session) from the guide, filling in your project details:
+Then paste the starter prompt from the [guide](guide/workflow-guide.qmd) (first-session section), filling in your project details:
 
 > I am starting to work on **[PROJECT NAME]** in this repo. **[Describe your project in 2–3 sentences.]** I've set up the Claude Code academic workflow... Please read the configuration files and adapt them for my project. Enter plan mode and start.
 
-The [full guide](https://psantanna.com/claude-code-my-workflow/workflow-guide.html#sec-first-session) has the complete starter prompt with all the details.
+The [full guide](guide/workflow-guide.qmd) has the complete starter prompt with all the details.
 
 **What this does:** Claude reads all the configuration files, fills in your project name, institution, and preferences, then enters contractor mode — planning, implementing, and (within the skill you invoke) running the review + verify loop. You approve the plan, invoke a skill, and the skill handles the rest within its scope.
 
@@ -132,7 +134,7 @@ Multiple complementary verification layers run before submission:
 
 ## The Guide
 
-For a comprehensive walkthrough, read the **[full guide](https://psantanna.com/claude-code-my-workflow/workflow-guide.html)** (or see the [source](guide/workflow-guide.qmd)).
+For a comprehensive walkthrough, read the **[full guide](guide/workflow-guide.qmd)** (rendered copy: [docs/workflow-guide.html](docs/workflow-guide.html)). Public hosting via GitHub Pages is deferred while this repository is private — `/deploy` still renders to `docs/` locally, and hosting can resume (GitHub Education Pro, or a separate public teaching repo) when a course needs student-facing URLs.
 
 It covers:
 1. **Why This Workflow Exists** — the problem and the vision
@@ -405,13 +407,15 @@ Rules use path-scoped loading: **always-on** rules load every session (~100 line
 
 ## Origin
 
-This infrastructure was extracted from **Econ 730: Causal Panel Data** at Emory University, developed by Pedro Sant'Anna using Claude Code over 6+ sessions. The course produced 6 complete PhD lecture decks with 800+ slides, interactive Quarto versions with plotly charts, and full R replication packages — all managed through this multi-agent workflow. The patterns are domain-agnostic: the same agents, rules, and orchestrator work for any academic project.
+This repository is a private working fork of [pedrohcgs/claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow) (kept as the `upstream` remote for pulling template improvements), extended for a Python/Stata-first empirical research program at Texas Tech University.
+
+The upstream infrastructure was extracted from **Econ 730: Causal Panel Data** at Emory University, developed by Pedro Sant'Anna using Claude Code over 6+ sessions. That course produced 6 complete PhD lecture decks with 800+ slides, interactive Quarto versions with plotly charts, and full R replication packages — all managed through this multi-agent workflow. The patterns are domain-agnostic: the same agents, rules, and orchestrator work for any academic project.
 
 ---
 
-## Community & Extensions
+## Community & Extensions (upstream ecosystem)
 
-As of March 2026, **15+ research groups** across economics, energy, political science, and engineering have forked and adapted this workflow. The infrastructure (orchestrator, hooks, quality gates) transfers without modification.
+The **upstream template's** ecosystem — as of March 2026, 15+ research groups across economics, energy, political science, and engineering have forked and adapted it. The infrastructure (orchestrator, hooks, quality gates) transfers without modification. These extensions target the upstream public template; several patterns in this fork are adapted from them (credited below and in the guide).
 
 **Extended workflows:**
 
@@ -421,7 +425,7 @@ As of March 2026, **15+ research groups** across economics, energy, political sc
 - **[autoresearch](https://github.com/karpathy/autoresearch)** by Andrej Karpathy — Constraint-based autonomous research with `program.md` as constitutional document
 - **[ClaudeCodeTools](https://github.com/aspi6246/ClaudeCodeTools)** — "The Editor" persona: seven-audit sequential paper review protocol
 
-See the [guide's ecosystem section](https://psantanna.com/claude-code-my-workflow/workflow-guide.html#sec-ecosystem) for detailed descriptions, design principles, and more resources.
+See the [guide's ecosystem section](guide/workflow-guide.qmd) for detailed descriptions, design principles, and more resources.
 
 ---
 
